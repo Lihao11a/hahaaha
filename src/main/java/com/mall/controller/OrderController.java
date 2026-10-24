@@ -5,6 +5,7 @@ import com.mall.dto.order.OrderResponse;
 import com.mall.exception.InsufficientStockException;
 import com.mall.exception.ProductNotFoundException;
 import com.mall.service.OrderService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
@@ -25,7 +26,8 @@ public class OrderController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public OrderResponse createOrder(
-            @RequestBody CreateOrderRequest request) {
+            @Valid
+            @RequestBody    CreateOrderRequest request) {
 
         return orderService.createOrder(request);
     }
