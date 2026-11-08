@@ -4,7 +4,8 @@ import com.mall.domain.Product;
 import com.mall.dto.order.CreateOrderRequest;
 import com.mall.dto.order.OrderResponse;
 import org.springframework.stereotype.Service;
-
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import java.math.BigDecimal;
 import java.util.UUID;
 
@@ -12,7 +13,8 @@ import java.util.UUID;
 public class OrderService {
 
     private final ProductService productService;
-
+    private static final Logger log =
+            LoggerFactory.getLogger(OrderService.class);
     public OrderService(
             ProductService productService) {
 
@@ -21,7 +23,11 @@ public class OrderService {
 
     public OrderResponse createOrder(
             CreateOrderRequest request) {
-
+        log.info(
+                "开始创建订单 productId={} quantity={}",
+                request.getProductId(),
+                request.getQuantity()
+        );
         validateRequest(request);
 
         Product product =
@@ -43,7 +49,7 @@ public class OrderService {
         // 库存检查和扣减由 Product 在同一个同步方法中完成。
         product.reduceStock(request.getQuantity());
 
-        return new OrderResponse(
+        OrderResponse response = new OrderResponse(
                 orderNo,
                 request.getUserId(),
                 request.getProductId(),
@@ -51,6 +57,13 @@ public class OrderService {
                 totalAmount,
                 "CREATED"
         );
+
+        log.info(
+                "订单创建成功 orderNo={}",
+                response.getOrderNo()
+        );
+
+        return response;
     }
 
     private void validateRequest(CreateOrderRequest request) {

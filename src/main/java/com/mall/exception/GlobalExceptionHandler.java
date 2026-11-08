@@ -4,7 +4,8 @@ import com.mall.dto.common.ApiErrorResponse;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.validation.FieldError;
 
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -19,6 +20,9 @@ import java.util.Map;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+
+    private static final Logger log =
+            LoggerFactory.getLogger(GlobalExceptionHandler.class);
     // 1. 处理参数校验失败
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ApiErrorResponse> handleValidation(
@@ -38,6 +42,11 @@ public class GlobalExceptionHandler {
                     message != null ? message : "参数不合法"
             );
         }
+
+        log.warn(
+                "订单接口参数校验失败 fields={}",
+                errors.keySet()
+        );
 
         ApiErrorResponse response = new ApiErrorResponse(
                 "INVALID_PARAMETER",
@@ -60,7 +69,7 @@ public class GlobalExceptionHandler {
                 "商品不存在",
                 Map.of()
         );
-
+        log.warn("商品不存在，code=PRODUCT_NOT_FOUND");
         return ResponseEntity
                 .status(HttpStatus.NOT_FOUND)
                 .body(response);
