@@ -23,12 +23,12 @@ public class OrderService {
 
     public OrderResponse createOrder(
             CreateOrderRequest request) {
+        validateRequest(request);
         log.info(
                 "开始创建订单 productId={} quantity={}",
                 request.getProductId(),
                 request.getQuantity()
         );
-        validateRequest(request);
 
         Product product =
                 productService.getProductById(
